@@ -1,0 +1,152 @@
+@import url("https://fonts.googleapis.com/css2?family=Momo+Trust+Display:wght@400&display=swap");
+@import url("https://api.fontshare.com/v2/css?f[]=erode@300,400,500,600,700&display=swap");
+
+:root {
+    --fonte-principal: "Momo Trust Display", sans-serif;
+    --fonte-secundaria: "Erode", sans-serif;
+
+    --cor-primaria: #064E3B;
+    --cor-destaque: #10b9817a;
+    --cor-fundo: #ECFDF5;
+    --cor-alerta: #4E0619
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+
+    font-family: var(--fonte-secundaria);
+    font-weight: 500;
+    font-size: 1em;
+}
+
+body {
+    min-height: 100vh;
+
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+}
+
+main {
+    /*border: 1px solid var(--cor-primaria);*/
+    padding: 3em 4em;
+    max-width: 800px;
+}
+
+main > h1 {
+    font-family: var(--fonte-principal);
+    font-size: 3em;
+
+    text-align: center;
+    color: var(--cor-primaria);
+
+    margin: 20px 0;
+}
+
+main > h2 {
+    font-family: var(--fonte-principal);
+    font-size: 1em;
+
+    text-align: center;
+    color: var(--cor-primaria);
+}
+
+input {
+    width: 100%;
+    height: 50px;
+    padding: 0 1em;
+   
+
+    border: 1px solid var(--cor-destaque);
+    border-radius: 10px;
+
+    background-image: url('../icons/pin-icon.png');
+    background-position: right 1em center; 
+    background-repeat: no-repeat; 
+}
+
+input:focus {
+    outline: none;
+}
+
+ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    justify-items: stretch;
+    gap: 1em;
+
+    margin: 1em 0 2em 0;
+    /* margin-top: 1em;
+    margin-bottom: 2em; */
+}
+
+ul > li {
+    list-style: none;
+    height: 50px;
+}
+
+ul button {
+    width: 100%;
+    height: 100%;
+
+    border: 1px solid var(--cor-destaque);
+    border-radius: 10px;
+
+    color: var(--cor-primaria);
+
+    padding: 0 5px 0 5px;
+
+    transition-duration: .2s;
+}
+
+ul button:hover {
+    translate: 0 1.5px;
+    border-radius: 50px;
+}
+
+.primary-filter-active {
+    border: 2px solid var(--cor-primaria);
+    font-weight: 600;
+    border-radius: 50px;
+    transition-duration: 0s;
+}
+
+a { 
+    display: flex;
+    width: 100%;
+    height: 50px;
+
+    align-items: center;
+    justify-content: center;
+
+    text-decoration: none;
+    color: var(--cor-fundo);
+    font-family: var(--fonte-principal);
+
+    background-color: var(--cor-primaria);
+    
+    border-radius: 10px;
+}
+
+#locations {
+    padding: 0 4em 3em 4em;
+
+    max-width: 800px;
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
+}
+
+.card {
+    width: 100%;
+    padding: 1em 2em;
+
+    border: 1px solid var(--cor-destaque);
+    border-radius: 10px;
+    
+}
+
