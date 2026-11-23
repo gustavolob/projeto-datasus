@@ -5,46 +5,96 @@ const filterBtns = document.querySelectorAll(".primary-filter-btn");
 const searchBtn = document.querySelector("#search-btn");
 
 const locationsContainer = document.querySelector("#locations");
+const closeContainer = document.querySelector(".close");
+const LocationCardsDisplay = document.querySelector('#location-cards-display')
+const loadMore = document.querySelector('#load')
 
 let addressType;
 let locationAddress;
+let addressData;
 
 async function cepSearch() {
-    const data = await fetch(`https://brasilapi.com.br/api/cep/v1/${locationAddress}`, {mode: 'cors'});
+  const data = await fetch(
+    `https://brasilapi.com.br/api/cep/v1/${locationAddress}`,
+    { mode: "cors" },
+  );
 
-    if (!data.ok) {
-        throw new Error("CEP não encontrado.");
-    }
+  if (!data.ok) {
+    throw new Error("CEP não encontrado.");
+  }
 
-    return await data.json();
-};
+  return await data.json();
+}
 
 /* CORS Bloqueado! Arrumei com uma extensão,
 mas tem que criar um servidor local pra fazer a requisição
 antes de publicar. A API bloqueia requisições feitas diretamente pelo frontend*/
-async function hospitalSearch(uf) {
-    console.log(uf);
-    const returnDataH = await fetch(`https://apidadosabertos.saude.gov.br/assistencia-a-saude/hospitais-e-leitos?uf=${uf}&limit=10&offset=0`, {mode: 'cors'});
+async function hospitalSearch(uf, offset) {
+  console.log(uf);
+  const returnDataH = await fetch(
+    `https://apidadosabertos.saude.gov.br/assistencia-a-saude/hospitais-e-leitos?uf=${uf}&limit=10&offset=${offset}`,
+    { mode: "cors" },
+  );
 
-    const hData = await returnDataH.json();
-    console.log(hData.hospitais_leitos);
+  const hData = await returnDataH.json();
+  console.log(hData.hospitais_leitos);
 
-    hData.hospitais_leitos.forEach(hospital => {
-        console.log('ok');
-        locationsContainer.innerHTML += `<div class="card"><h3>${hospital.nome_do_hospital}</h3>
-                                        <p>${hospital.nome_do_municipio_onde_fica_o_hospital} - ${uf}</p>
-                                        <p>${hospital.descricao_do_tipo_da_unidade}<p></div>`;
-    })
-    console.log('saiu');
+  hData.hospitais_leitos.forEach((hospital) => {
+    console.log("ok");
 
-    
-};
+    let nature = hospital.descricao_da_natureza_juridica_do_hosptial;
+    nature = nature.slice(nature.indexOf('_') + 1)
 
-async function ubsSearch() {
-    
+    let type = hospital.descricao_do_tipo_da_unidade;
+    type = type.slice(type.indexOf(' ') + 1)
+
+    LocationCardsDisplay.insertAdjacentHTML('beforeend', `
+      <article class="card">
+        <div class='card-info'>
+          <h2>${hospital.nome_do_hospital}</h2>
+          <p>${hospital.nome_da_razao_social_do_hospital}<p>
+          <p>${hospital.nome_do_municipio_onde_fica_o_hospital} - ${uf}</p>
+          <div class='tags'>
+            <p>${type}</p>
+            <p>${nature}</p>
+          </div>
+        </div>
+        <div class='route-info'>
+          <a href="#">Rotas</a>
+          <p>000m</p>
+        </div>
+      </article>
+    `);
+  });
+  console.log("saiu");
 }
 
-addressBar.addEventListener("change", () => {
+async function ubsSearch(offset) {
+  const returnDataUbs = await fetch(`https://apidadosabertos.saude.gov.br/assistencia-a-saude/unidade-basicas-de-saude?limit=1000&offset=${offset}`)
+
+  let data = await returnDataUbs.json();
+  data = data.ubs
+
+  data = data.filter(ubs => ubs.uf === addressData.ibge.state)
+
+  data.forEach(ubs => {
+    LocationCardsDisplay.insertAdjacentHTML('beforeend', `
+      <article class="card">
+        <div class='card-info'>
+          <h2>${ubs.nome}</h2>
+          <p>${ubs.logradouro}<p>
+          <p>${ubs.bairro} - ${addressData.state}</p>
+        </div>
+        <div class='route-info'>
+          <a href="#">Rotas</a>
+          <p>000m</p>
+        </div>
+      </article>
+    `);
+  })
+}
+
+addressBar.addEventListener("change", async () => {
   //console.log('change');
 
   // Verificar localização
@@ -66,7 +116,9 @@ addressBar.addEventListener("change", () => {
         addressBar.style.borderColor = "var(--cor-destaque)";
       }
 
-      addressType = 'CEP'
+      addressType = "CEP";
+      addressData = await cepSearch();
+
     } catch (err) {
       if (!activeError) {
         const error = document.createElement("p");
@@ -83,28 +135,25 @@ addressBar.addEventListener("change", () => {
   }
 });
 
-searchBtn.addEventListener("click", async () => {
-    const primaryFilter = document.querySelector('.primary-filter-active');
+searchBtn.addEventListener("click", () => {
+  const primaryFilter = document.querySelector(".primary-filter-active");
 
-    if (primaryFilter && addressType) {
+  if (primaryFilter && addressType) {
 
-        const addressData = await cepSearch();
-
-        if (primaryFilter.textContent === 'Hospitais') {
-            hospitalSearch(addressData.state)
-        } else if (primaryFilter.textContent === 'UBS') {
-
-        }
-    
-    } else {
-
+    if (primaryFilter.textContent === "Hospitais") {
+      hospitalSearch(addressData.state, 0);
+    } else if (primaryFilter.textContent === "UBS") {
+      ubsSearch(0);
     }
 
+    locationsContainer.classList.add("open");
+  } else {
+  }
 });
 
 filterBtns.forEach((btn) => {
   btn.addEventListener("click", () => {
-    console.log('click');
+    console.log("click");
 
     filterBtns.forEach((btn) => {
       btn.classList.remove("primary-filter-active");
@@ -113,3 +162,33 @@ filterBtns.forEach((btn) => {
     btn.classList.add("primary-filter-active");
   });
 });
+
+//define o offset do botão de 'carregar mais'
+let page = 1
+
+closeContainer.addEventListener("click", () => {
+  locationsContainer.classList.remove("open");
+  LocationCardsDisplay.innerHTML = '';
+  page = 1;
+});
+
+/* Ele continua carregando quando acaba as listas, pois a API funciona em 'circulos'.
+Preciso arrumar um jeito de parar de carregar assim que ele voltar ao primeiro da lista*/
+loadMore.addEventListener('click', () => {
+  const primaryFilter = document.querySelector(".primary-filter-active");
+
+  if (primaryFilter.textContent === "Hospitais") {
+    hospitalSearch(addressData.state, page);
+    page++;
+  } else if (primaryFilter.textContent === "UBS") {
+
+    /*Algumas páginas não tem ubs com o endereço
+    informado, o que ocasiona no botão não fazer nada. Devo adicionar validação, provavelmente na func ubsSearch*/
+
+    ubsSearch(page);
+    page++;
+  }
+})
+
+
+

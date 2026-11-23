@@ -1,38 +1,46 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Localizador - SUS</title>
-    <link rel="stylesheet" href="styles/style.css">
-</head>
-<body>
-    
-
+    <link rel="stylesheet" href="styles/style.css" />
+  </head>
+  <body>
     <main>
-        <h2>Projeto de Interfaces</h2>
+      <h2>Projeto de Interfaces</h2>
 
-        <h1>Localize o serviço de saúde mais perto de você!</h1>
+      <h1>Localize o serviço de saúde mais perto de você!</h1>
 
-        <input id="address-search-bar" type="text" placeholder="Insira seu CEP ou Município">
+      <input
+        id="address-search-bar"
+        type="text"
+        placeholder="Insira seu CEP ou Município"
+      />
 
-        <ul>
-            <li>
-                <button class="primary-filter-btn">Hospitais</button>
-            </li>
-            <li>
-                <button class="primary-filter-btn">UBS</button>
-            </li>
-            <li>
-                <button class="primary-filter-btn">Farmácia Popular</button>
-            </li>
-        </ul>
-        <a id="search-btn" href="#">Procurar</a>
+      <ul>
+        <li>
+          <button class="primary-filter-btn">Hospitais</button>
+        </li>
+        <li>
+          <button class="primary-filter-btn">UBS</button>
+        </li>
+        <li>
+          <button class="primary-filter-btn">Farmácia Popular</button>
+        </li>
+      </ul>
+      <button id="search-btn" class="main-btn">Procurar</button>
     </main>
     <section id="locations">
-        
+      <header>
+        <h1>Resultados</h1>
+        <button class="close">X</button>
+      </header>
+      <div id="map">O mapa está aqui!</div>
+      <div id="location-cards-display"></div>
+      <button id="load" class="main-btn">Carregar mais</button>
     </section>
 
     <script src="script.js"></script>
-</body>
+  </body>
 </html>
