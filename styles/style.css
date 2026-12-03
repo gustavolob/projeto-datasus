@@ -82,9 +82,13 @@ input:focus {
     outline: none;
 }
 
+label {
+    color: var(--cor-primaria);
+}
+
 ul {
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
     justify-items: stretch;
     gap: 1em;
 
@@ -145,6 +149,11 @@ ul button:hover {
     box-shadow: 0 3px 5px rgba(0, 0, 0, 0.308);
 }
 
+.main-btn:active {
+    transform: scale(0.95);
+    transition: 0.1s;
+}
+
 /*
 #locations {
     padding: 0 4em 3em 4em;
@@ -194,8 +203,13 @@ ul button:hover {
     height: 40px;
     width: 40px;
 
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
     border-radius: 50px;
-    border: 1px solid var(--cor-destaque);
+    /*border: 1px solid var(--cor-destaque);*/
+    border: none;
 
     font-family: var(--fonte-secundaria);
     color: var(--cor-primaria);
@@ -203,6 +217,10 @@ ul button:hover {
 
 .close:hover {
     background-color: var(--cor-destaque);
+}
+
+.close > svg {
+    transform: scaleX(-1);
 }
 
 #map {
