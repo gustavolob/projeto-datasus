@@ -16,11 +16,19 @@
       <h1>Localize os serviços de saúde mais perto de você!</h1>
       
       <label for="address-search-bar">Insira seu CEP ou Município</label>
-      <input
-        id="address-search-bar"
-        type="text"
-        placeholder="Ex: 00000-000 ou Brasília"
-      />
+      <div id="location-input-container">
+        <div id="current-location-wrapper">
+          <button id="current-location-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="#064E3B"><path d="M11,22.95v-2Q7.88,20.6 5.64,18.36T3.05,13h-2V11h2Q3.4,7.88 5.64,5.64T11,3.05v-2h2v2q3.13,0.35 5.36,2.59T20.95,11h2v2h-2q-0.35,3.13-2.59,5.36T13,20.95v2H11Zm5.95-6Q19,14.9 19,12T16.95,7.05T12,5T7.05,7.05T5,12t2.05,4.95T12,19t4.95-2.05ZM9.18,14.83Q8,13.65 8,12T9.18,9.17T12,8t2.83,1.17T16,12t-1.17,2.82T12,16T9.18,14.83Zm4.24-1.41Q14,12.83 14,12t-0.59-1.41T12,10t-1.41,0.59Q10,11.18 10,12t0.59,1.41T12,14t1.41-0.59ZM12,12Z"/></svg>
+          </button>
+          <span id="current-location-text">Usar localização atual</span>
+        </div>
+        <input
+          id="address-search-bar"
+          type="text"
+          placeholder="Ex: 00000-000 ou Brasília"
+        />
+      </div>
 
       <ul>
         <li>
@@ -39,20 +47,24 @@
       <button id="search-btn" class="main-btn">Procurar</button>
     </main>
     <section id="locations">
-      <header>
-        <h1>Resultados</h1>
-        <button class="close">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="#064E3B"><path d="M9.9,19q-2.42,0-4.16-1.57T4,13.5T5.74,9.57T9.9,8h6.3L13.6,5.4L15,4l5,5l-5,5l-1.4-1.4L16.2,10H9.9q-1.57,0-2.74,1T6,13.5T7.16,16T9.9,17H17v2H9.9Z"/></svg>
-        </button>
-      </header>
+      <article>
+        <header>
+          <h2>Resultados</h2>
+          <button class="close">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="#064E3B"><path d="M9.9,19q-2.42,0-4.16-1.57T4,13.5T5.74,9.57T9.9,8h6.3L13.6,5.4L15,4l5,5l-5,5l-1.4-1.4L16.2,10H9.9q-1.57,0-2.74,1T6,13.5T7.16,16T9.9,17H17v2H9.9Z"/></svg>
+          </button>
+        </header>
+        <ul class="location-filters minor-filters">
+            <filter><button>Público</button></filter>
+            <filter><button>Privado</button></filter>
+            <filter><button>Filantrópico</button></filter>
+        </ul>
+        <div id="location-cards-display">
+          <div id="cards"></div>
+          <button id="load" class="main-btn">Carregar mais</button>
+        </div>
+      </article>
       <div id="map"></div>
-      <ul class="location-filters">
-        <filter><button>Filtro 1</button></filter>
-        <filter><button>Filtro 2</button></filter>
-        <filter><button>Filtro 3</button></filter>
-      </ul>
-      <div id="location-cards-display"></div>
-      <button id="load" class="main-btn">Carregar mais</button>
     </section>
 
     <script src="script.js"></script>
