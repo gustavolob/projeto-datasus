@@ -151,7 +151,7 @@ async function cnesSearch(page, filter) {
   );*/
 
   const returnData = await fetch(
-    `https://apidadosabertos.saude.gov.br/cnes/estabelecimentos?codigo_tipo_unidade=${cnesCodes.get(filter)}&codigo_municipio=${cityCode}&limit=20&pagina=${page}`,
+    `https://c2cf0452-datasus-proxy.gustavolobo-dsgn.workers.dev/cnes/estabelecimentos?codigo_tipo_unidade=${cnesCodes.get(filter)}&codigo_municipio=${cityCode}&limit=20&pagina=${page}`,
   );
 
   let data = await returnData.json();
