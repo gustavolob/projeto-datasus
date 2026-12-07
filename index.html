@@ -15,7 +15,7 @@
 
       <h1>Localize os serviços de saúde mais perto de você!</h1>
       
-      <label for="address-search-bar">Insira seu CEP ou Município</label>
+      <label for="address-search-bar">Insira seu CEP:</label>
       <div id="location-input-container">
         <div id="current-location-wrapper">
           <button id="current-location-btn">
@@ -44,24 +44,22 @@
           <button class="primary-filter-btn">CAPS</button>
         </li>
       </ul>
-      <button id="search-btn" class="main-btn">Procurar</button>
+      <button disabled id="search-btn" class="main-btn">Procurar</button>
     </main>
     <section id="locations">
       <article>
         <header>
-          <h2>Resultados</h2>
+          <h2><span id="total-results">0</span> Resultados</h2>
           <button class="close">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="#064E3B"><path d="M9.9,19q-2.42,0-4.16-1.57T4,13.5T5.74,9.57T9.9,8h6.3L13.6,5.4L15,4l5,5l-5,5l-1.4-1.4L16.2,10H9.9q-1.57,0-2.74,1T6,13.5T7.16,16T9.9,17H17v2H9.9Z"/></svg>
           </button>
         </header>
         <ul class="location-filters minor-filters">
-            <filter><button>Público</button></filter>
-            <filter><button>Privado</button></filter>
-            <filter><button>Filantrópico</button></filter>
+            
         </ul>
         <div id="location-cards-display">
           <div id="cards"></div>
-          <button id="load" class="main-btn">Carregar mais</button>
+          <!--<button id="load" class="main-btn">Carregar mais</button>-->
         </div>
       </article>
       <div id="map"></div>
