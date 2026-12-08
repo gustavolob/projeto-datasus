@@ -364,7 +364,7 @@ function setMarkers(lat, lng, localName) {
 
   L.marker([lat, lng])
     .addTo(map)
-    .bindPopup(`<b>${localName}</b><br>${distance}`);
+    .bindPopup(`<b>${localName}</b>`);
 }
 
 addressBar.addEventListener("keyup", async () => {
