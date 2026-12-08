@@ -19,6 +19,8 @@
     font-family: var(--fonte-secundaria);
     font-weight: 500;
     font-size: 1rem;
+
+    text-wrap: balance;
 }
 
 body {
@@ -67,6 +69,23 @@ h2 {
 button:disabled {
     opacity: .5;
     pointer-events: none;
+}
+
+svg, button {
+    background: transparent;
+}
+
+svg {
+    fill: var(--cor-primaria);
+    
+}
+
+svg.generated {
+    margin-right: .2em;
+}
+
+svg.white {
+    fill: var(--cor-fundo);
 }
 
 #location-input-container {
@@ -148,11 +167,15 @@ label {
     color: var(--cor-primaria);
 }
 
+#mensagem-erro {
+    margin-top: .5rem;
+}
+
 ul {
     display: grid;
     grid-template-columns: 1fr 1fr 1fr 1fr;
     justify-items: stretch;
-    gap: 1rem;
+    gap: .5rem;
 
     margin: 1rem 0 2rem 0;
     /* margin-top: 1em;
@@ -171,11 +194,12 @@ ul button {
     border: 1px solid var(--cor-destaque);
     border-radius: 10px;
 
+    background-color: var(--cor-fundo);
     color: var(--cor-primaria);
 
-    padding: 0 5px 0 5px;
+    padding: 0 .33em 0 .33px;
 
-    transition-duration: .2s;
+    transition-duration: .1s;
 }
 
 ul button:hover {
@@ -189,7 +213,7 @@ ul button:hover {
     transition-duration: 0s;
 }
 
-#minor-filter-active {
+#type-filter-active {
     border: 2px solid var(--cor-primaria);
     border-radius: 50px;
 }
@@ -241,7 +265,6 @@ ul button:hover {
 
     display: flex;
     flex-direction: row;
-    
 
     /*overflow-x: scroll;*/
 
@@ -295,20 +318,64 @@ ul button:hover {
     transform: scaleX(-1);
 }
 
-.minor-filters {
-    margin-top: 1rem;
-    margin-bottom: 0;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.253);
+#local-filters {
+    display: flex;
+    flex-direction: column;
+    gap: .5em
 }
 
-.minor-filters button {
-    height: 30px;
-    min-width: 70px;
-    padding: 1em;
+.type-filters {
+    margin-top: 1rem;
+    margin-bottom: 0;
+    width: 100%;
+
+
+    display: flex;
+}
+
+.type-filters li {
+    flex: 1 1 auto;
+    height: 36px;
+}
+
+.type-filters button {
+    padding: 0 1em;
     
     display: flex;
     align-items: center;
     justify-content: center;
+}
+
+#shiftsDrop,
+#shiftsDrop::picker(select) {
+  /*appearance: base-select;*/
+    border-radius: 10px;
+    border: 1px solid var(--cor-destaque);
+}
+
+/*Menu select de turnos de funcionamento*/
+#shiftsDrop {
+    display: flex;
+    align-items: center;
+    width: 100%;
+
+    padding: 0 1em;
+    height: 36px;
+    color: var(--cor-primaria);
+    outline: none;
+    margin-bottom: 1em;
+}
+
+#shiftsDrop, #shiftsDrop > option {
+    color: var(--cor-primaria);
+    padding: 0 1em;
+    height: 36px;
+}
+
+#shiftsDrop > option:hover {
+    color: var(--cor-primaria);
+    background-color: var(--cor-destaque);
+    padding: 1em 1em;
 }
 
 #locations > article {
@@ -341,6 +408,8 @@ ul button:hover {
 
     flex: 1;
     min-height: 0;
+
+    border-top: 1px solid var(--cor-destaque);
 }
 
 #cards {
@@ -348,15 +417,37 @@ ul button:hover {
     flex-direction: column;
     gap: 1em;
 
+    align-items: center;
+    justify-content: flex-start;
+
     flex: 1;
     min-height: 0;
 
-    margin: 2em 0 2em 0;
+    margin: 1em 0 2em 0;
 
     overflow-y: auto;
     scrollbar-color: var(--cor-primaria) var(--cor-fundo);
     scrollbar-width: thin;
 }
+
+/* HTML: <div class="loader"></div> */
+.loader {
+    margin-top: 45%;
+  width: 50px;
+  padding: 8px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--cor-primaria);
+  --_m: 
+    conic-gradient(#0000 10%,#000),
+    linear-gradient(#000 0 0) content-box;
+  -webkit-mask: var(--_m);
+          mask: var(--_m);
+  -webkit-mask-composite: source-out;
+          mask-composite: subtract;
+  animation: l3 1s infinite linear;
+}
+@keyframes l3 {to{transform: rotate(1turn)}}
 
 .card {
     width: 100%;
@@ -366,13 +457,16 @@ ul button:hover {
     border-radius: 10px;  
     
     display: flex;
-    justify-content: space-between;
+    flex-direction: column;
+    justify-content: center;
     align-items: center;
+
+    gap: 1rem;
 
 }
 
 .card-info {
-    width: 70%;
+    width: 100%;
 }
 
 .card-info > h2 {
@@ -392,47 +486,72 @@ ul button:hover {
 .tags {
     height: 30px;
     
-    padding: 0 1em;
+    /*padding: 0 1em;*/
     margin-top: 1em;
     
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
 
-    border: 1px solid var(--cor-destaque);
-    border-radius: 10px;
+    font-weight: 600;
+    /*border: 1px solid var(--cor-destaque);
+    border-radius: 10px;*/
 }
 
 .route-info {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: space-between;
     gap: 1em;
+    
+    width: 100%;
+
+    border-top: 1px solid var(--cor-destaque);
+    padding: 1rem 0 0 0;
 }
 
 .route-info > a{
     text-decoration: none;
     background-color: var(--cor-primaria);
     color: var(--cor-fundo);
-
+    
     display: flex;
     align-items: center;
+    justify-content: space-evenly;
 
-    height: 48px;
-    padding: 0 1em;
+    height: 36px;
+    padding: 0 1.1rem 0 1rem;
 
+    font-size: 1rem;
     border-radius: 10px;
 }
 
 .route-info > p {
-    color: grey;
+    color: var(--cor-primaria);
     font-family: var(--fonte-principal);
+}
+
+.route-info > p > span {
+    color: var(--cor-primaria);
+    font-family: var(--fonte-secundaria);
+    font-size: .8rem;
 }
 
 @keyframes subirTela {
     to {
       transform: translateY(0);
+    }
+}
+
+@media (max-width: 767px) {
+    h1 {
+        font-size: 2.5em;
+    }
+}
+
+@media (max-width: 600px) {
+    h1 {
+        font-size: 2em;
     }
 }
 

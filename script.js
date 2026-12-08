@@ -7,7 +7,9 @@ const currentLocationBtn = document.querySelector("#current-location-wrapper");
 
 const locationsContainer = document.querySelector("#locations");
 const closeContainer = document.querySelector(".close");
-const minorFilterDisplay = document.querySelector(".minor-filters");
+const typeFilterDisplay = document.querySelector(".type-filters");
+const shiftFilterDisplay = document.querySelector(".shift-filters");
+const resultsCT = document.querySelector("#total-results");
 const LocationCardsDisplay = document.querySelector("#cards");
 /*const cards = document.querySelector('.card');*/
 const loadMore = document.querySelector("#load");
@@ -18,6 +20,7 @@ let locationAddress;
 let addressData;
 let page = 1;
 let filter = "";
+let shiftSet = new Set([]);
 
 let cnesList = [];
 let coordsList = [];
@@ -38,14 +41,21 @@ const cnesCodes = new Map([
 ]);
 
 const shiftCodes = new Map([
-  ['01', 'Somente pela manhã'],
-  ['02', 'Somente à tarde'],
-  ['03', 'Manhã e tarde'],
-  ['04', 'Manhã, tarde e noite'],
-  ['05', 'Turnos intermitentes'],
-  ['06', 'Atendimento 24h'],
-  ['07', 'Somente à noite']
-])
+  ["01", "Somente pela manhã"],
+  ["02", "Somente à tarde"],
+  ["03", "Manhã e tarde"],
+  ["04", "Manhã, tarde e noite"],
+  ["05", "Turnos intermitentes"],
+  ["06", "Atendimento 24h"],
+  ["07", "Somente à noite"],
+]);
+
+const icons = {
+  clock:
+    '<svg class="generated" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="20px" width="20px" fill="#e3e3e3"><path d="M15.3,16.7l1.4-1.4L13,11.6V7H11v5.4l4.3,4.3ZM12,22q-2.07,0-3.9-0.79q-1.82-0.79-3.17-2.14Q3.58,17.73 2.79,15.9T2,12Q2,9.92 2.79,8.1Q3.58,6.27 4.93,4.93Q6.28,3.57 8.1,2.79Q9.93,2 12,2t3.9,0.79t3.17,2.14q1.35,1.35 2.14,3.17Q22,9.92 22,12t-0.79,3.9t-2.14,3.17q-1.35,1.35-3.17,2.14T12,22Zm0-10Zm0,8q3.33,0 5.66-2.34T20,12q0-3.33-2.34-5.66T12,4Q8.68,4 6.34,6.34T4,12t2.34,5.66T12,20Z"/></svg>',
+  vehicle:
+    '<svg class="white generated" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="#e3e3e3"><path d="M7.5,16.5l7-2l2-7l-7,2l-2,7Zm4.5-3q-0.63,0-1.06-0.44T10.5,12t0.44-1.06T12,10.5t1.06,0.44T13.5,12t-0.44,1.06T12,13.5ZM12,22q-2.07,0-3.9-0.79q-1.82-0.79-3.17-2.14Q3.58,17.73 2.79,15.9T2,12Q2,9.92 2.79,8.1Q3.58,6.27 4.93,4.93Q6.28,3.57 8.1,2.79Q9.93,2 12,2t3.9,0.79t3.17,2.14q1.35,1.35 2.14,3.17Q22,9.92 22,12t-0.79,3.9t-2.14,3.17q-1.35,1.35-3.17,2.14T12,22Zm0-2q3.33,0 5.66-2.34T20,12q0-3.33-2.34-5.66T12,4Q8.68,4 6.34,6.34T4,12t2.34,5.66T12,20Zm0-8Z"/></svg>',
+};
 
 async function cepSearch() {
   locationAddress = addressBar.value;
@@ -68,25 +78,25 @@ async function cepSearch() {
 
       if (locationAddress.length !== 8) throw new Error("Cep inválido!");
 
-      //tenta pelo brasilapi
+      //tenta pelo awesomeapi
       try {
-        src = "brasilapi";
+        src = "awesomeapi";
 
         data = await fetch(
-          `https://brasilapi.com.br/api/cep/v2/${locationAddress}`,
-          { mode: "cors" },
+          `https://cep.awesomeapi.com.br/json/${locationAddress}`,
         );
 
         if (!data.ok) {
           throw new Error();
-          /*throw new Error("Serviços de busca estão indisponíveis no momento!");*/
-          //Tentar por awesomeAPI
         }
       } catch (err) {
         try {
-          src = "awesomeapi";
+          //Tentar por brasilAPI
+          src = "brasilapi";
+
           data = await fetch(
-            `https://cep.awesomeapi.com.br/json/${locationAddress}`,
+            `https://brasilapi.com.br/api/cep/v2/${locationAddress}`,
+            { mode: "cors" },
           );
         } catch (err) {
           throw new Error("Serviço indisponível no momento!");
@@ -113,42 +123,28 @@ async function cepSearch() {
       error.id = "mensagem-erro";
       error.innerText = err.message;
       error.style.color = "var(--cor-alerta)";
-      addressBar.style.borderColor = "var(--cor-alerta)";
 
       document.querySelector("#location-input-container").after(error);
     }
   }
 }
-
-/* CORS Bloqueado! Arrumei com uma extensão,
-mas tem que criar um servidor local pra fazer a requisição
-antes de publicar. A API bloqueia requisições feitas diretamente pelo frontend
-*/
-
 /* Ideias:
-1. adicionar os códigos 01, 02, 15 e 71 para ubs
-3. Pesquisar sobre serverless functions
-4. Ver aulas sobre Promise para fazer requisição de 2 códigos em hospital e ubs (05, 07 e 01, 02)
-7. Todos os estabelecimentos são guardados na lista. Carregar apenas de 10 em 10
-8. Colocar 2 opções de rotas, carro e ônibus
+1. adicionar os códigos 01, 02 para ubs
+2. Ver aulas sobre Promise para fazer requisição de 2 códigos em hospital e ubs (05, 07 e 01, 02)
+3. Todos os estabelecimentos são guardados na lista. Carregar apenas de 10 em 10
+4. Colocar 2 opções de rotas, carro e ônibus
+5. Arrumar fundo do svg e botões que aparecem cinza no celular e outros computadortes
+6. Melhorar responsividade
+7. Reduzir o raio da busca talvez?
+8. Refazer o set ao trocar para especializado
 */
 async function cnesSearch(page, filter) {
-  /*const activeFilter = document.querySelector(
-    ".primary-filter-active",
-  ).textContent;*/
-  /*const cityCode = addressData.ibge.city.slice(0, -1);*/
+  resultsCT.textContent = 0;
+
   const cityCode =
     addressSrc === "brasilapi"
       ? addressData.ibge.city.slice(0, -1)
       : addressData.city_ibge.slice(0, -1);
-
-  /*const returnData = await fetch(
-    `https://apidadosabertos.saude.gov.br/cnes/estabelecimentos?codigo_tipo_unidade=${cnesCodes.get(activeFilter)}&codigo_uf=${addressData.ibge.state}&limit=20&offset=${offset}`,
-  );*/
-
-  /*const returnData = await fetch(
-    `https://apidadosabertos.saude.gov.br/cnes/estabelecimentos?codigo_tipo_unidade=${cnesCodes.get(activeFilter)}&codigo_municipio=${cityCode}&limit=20&pagina=${page}`,
-  );*/
 
   const returnData = await fetch(
     `https://datasus-proxy.gustavolobo-dsgn.workers.dev/cnes/estabelecimentos?codigo_tipo_unidade=${cnesCodes.get(filter)}&codigo_municipio=${cityCode}&limit=20&pagina=${page}`,
@@ -157,47 +153,37 @@ async function cnesSearch(page, filter) {
   let data = await returnData.json();
   console.log("resposta do filtro", filter, cnesCodes.get(filter), data);
   data = data.estabelecimentos;
-  /*console.log(data);*/
+
   data.forEach(async (local) => {
-    const lat = parseFloat(local.latitude_estabelecimento_decimo_grau);
-    const lng = parseFloat(local.longitude_estabelecimento_decimo_grau);
-
-    if (!isNaN(lat) && !isNaN(lng)) {
-      setMarkers(lat, lng, local.nome_fantasia);
-    }
-    
     if (local.codigo_motivo_desabilitacao_estabelecimento === null) {
+      const lat = parseFloat(local.latitude_estabelecimento_decimo_grau);
+      const lng = parseFloat(local.longitude_estabelecimento_decimo_grau);
+
+      //Verifica se tem lat e lng e aplica o marcador
+      if (!isNaN(lat) && !isNaN(lng)) {
+        setMarkers(lat, lng, local.nome_fantasia);
+      }
+
+      // adiciona distancia aos parametros do objeto
       cnesList.push({ ...local, distancia_do_alvo: distance });
+
+      //adiciona na lista os turnos existentes para criar o filtro depois
+      if (!shiftSet.has(local.codigo_identificador_turno_atendimento)) {
+        shiftSet.add(local.codigo_identificador_turno_atendimento);
+      }
     }
-
-    /*coordsList.push({nome: local.nome_fantasia, latitude: lat, longitude: lng});*/
-
-    /*LocationCardsDisplay.insertAdjacentHTML(
-      "beforeend",
-      `
-      <article class="card">
-        <div class='card-info'>
-          <h2>${local.nome_fantasia}</h2>
-          <p>${local.endereco_estabelecimento}</p>
-          <p>${local.bairro_estabelecimento} - ${addressData.state}</p>
-        </div>
-        <div class='route-info'>
-          <a href="#">Rotas</a>
-          <p>${distance.toFixed(2)}km</p>
-        </div>
-      </article>
-    `,
-    );*/
   });
   return data.length;
 }
 
-function displayCards() {
-  cnesList.forEach((local, index) => {
+function displayCards(localList = cnesList, coords = coordsList) {
+  LocationCardsDisplay.innerHTML = "";
+
+  localList.forEach((local, index) => {
     const lat = local.latitude_estabelecimento_decimo_grau;
     const lng = local.longitude_estabelecimento_decimo_grau;
 
-    const mapsLink = `https://www.google.com/maps/dir/?api=1&origin=${latStart},${lngStart}&destination=${lat},${lng}&travelmode=driving`
+    const mapsLink = `https://www.google.com/maps/dir/?api=1&origin=${latStart},${lngStart}&destination=${lat},${lng}&travelmode=driving`;
 
     LocationCardsDisplay.insertAdjacentHTML(
       "beforeend",
@@ -207,11 +193,11 @@ function displayCards() {
           <h2>${local.nome_fantasia}</h2>
           <p>${local.endereco_estabelecimento}</p>
           <p>${local.bairro_estabelecimento} - ${addressData.state}</p>
-          <p class='tags'>${shiftCodes.get(local.codigo_identificador_turno_atendimento)}</p>
+          <p class='tags'>${icons.clock}${shiftCodes.get(local.codigo_identificador_turno_atendimento)}</p>
         </div>
         <div class='route-info'>
-          <a href="${mapsLink}" target="_blank" rel="noopener noreferrer">Rotas</a>
-          <p>${local.distancia_do_alvo.toFixed(2)}km</p>
+          <p>${local.distancia_do_alvo.toFixed(2)}km<br><span>de distância</span></p>
+          <a href="${mapsLink}" target="_blank" rel="noopener noreferrer">${icons.vehicle}Rotas</a>
         </div>
       </article>
       `,
@@ -219,9 +205,9 @@ function displayCards() {
     const lastCardDisplayed = LocationCardsDisplay.lastElementChild;
     lastCardDisplayed.addEventListener("click", () => {
       const coordIndex = parseInt(lastCardDisplayed.id);
-      
+
       map.flyTo(
-        [coordsList[coordIndex].latitude, coordsList[coordIndex].longitude],
+        [coords[coordIndex].latitude, coords[coordIndex].longitude],
         15,
         {
           duration: 0.5,
@@ -231,13 +217,13 @@ function displayCards() {
   });
 }
 
-function organizeCards() {
-  document.querySelector("#total-results").textContent = cnesList.length;
+function organizeCards(localList = cnesList, coords = coordsList) {
+  resultsCT.textContent = localList.length;
 
-  cnesList.sort((a, b) => a.distancia_do_alvo - b.distancia_do_alvo);
+  localList.sort((a, b) => a.distancia_do_alvo - b.distancia_do_alvo);
 
-  cnesList.forEach((local) => {
-    coordsList.push({
+  localList.forEach((local) => {
+    coords.push({
       nome: local.nome_fantasia,
       latitude: parseFloat(local.latitude_estabelecimento_decimo_grau),
       longitude: parseFloat(local.longitude_estabelecimento_decimo_grau),
@@ -249,84 +235,105 @@ function setMinorFilters(filter) {
   const code = cnesCodes.get(filter);
 
   if (code === "05") {
-    minorFilterDisplay.innerHTML = `
-      <li><button id='minor-filter-active' class="minor-filter-btn">Geral</button></li>
-      <li><button class="minor-filter-btn">Especializado</button></li>
+    typeFilterDisplay.innerHTML = `
+      <li><button id='type-filter-active' class="type-filter-btn">Geral</button></li>
+      <li><button class="type-filter-btn">Especializado</button></li>
     `;
   }
 
-  const minorFilterBtns = document.querySelectorAll(".minor-filter-btn");
+  const minorFilterBtns = document.querySelectorAll(".type-filter-btn");
 
   minorFilterBtns.forEach((minorBtn) => {
-    minorBtn.addEventListener("click", async (e) => {
-      minorFilterBtns.forEach((btn) => {
-        btn.removeAttribute("id");
-        minorBtn.id = "minor-filter-active";
+    minorBtn.addEventListener("click", async () => {
+      minorFilterBtns.forEach((btn) => btn.removeAttribute("id"));
+      minorBtn.id = "type-filter-active";
+
+      let active = minorBtn.textContent.trim();
+      if (active === "Geral") active = "Hospitais";
+
+      // Reseta estado, mapa e turnos
+      page = 1;
+      LocationCardsDisplay.innerHTML = '<div class="loader"></div>';
+      coordsList = [];
+      cnesList = [];
+      shiftSet.clear();
+      document.getElementById("shiftsDrop")?.remove();
+
+      map.eachLayer((layer) => {
+        if (layer instanceof L.Marker) {
+          map.removeLayer(layer);
+        }
       });
 
-      let active = document.getElementById("minor-filter-active").textContent;
+      let dataSize;
+      do {
+        dataSize = await cnesSearch(page, active);
+        page++;
+      } while (dataSize === 20 && page < 30);
 
-      if (active === "Geral") {
-        active = 'Hospitais';
-        page = 1;
-        LocationCardsDisplay.innerHTML = "";
-        coordsList = [];
-        cnesList = [];
-
-        map.eachLayer((layer) => {
-          if (layer instanceof L.Marker) {
-            map.removeLayer(layer);
-          }
-        });
-
-        let dataSize;
-
-        do {
-          dataSize = await cnesSearch(page, active);
-          page++;
-
-        } while (dataSize === 20 && page < 30);
-        
-        console.log("geral");
-        console.log(cnesList);
-        
-        organizeCards();
-        displayCards();
-      } else if (active === "Especializado") {
-        page = 1;
-        LocationCardsDisplay.innerHTML = "";
-        coordsList = [];
-        cnesList = [];
-
-        map.eachLayer((layer) => {
-          if (layer instanceof L.Marker) {
-            map.removeLayer(layer);
-          }
-        });
-        
-        let dataSize;
-
-        do {
-          dataSize = await cnesSearch(page, active);
-          page++;
-
-        } while (dataSize === 20 && page < 30);
-        console.log("especializado");
-
-        organizeCards();
-        displayCards();
-      }
+      document.getElementById("shiftsDrop")?.remove();
+      setShiftFilters(); // recria o <select> com os turnos da nova lista
+      organizeCards();
+      displayCards();
     });
   });
 }
 
-function displayMap() {
-  /*
-  const latStart = parseFloat(addressData.location.coordinates.latitude);
-  const lngStart = parseFloat(addressData.location.coordinates.longitude);
-  */
+function setShiftFilters() {
+  const shiftsDropdown = document.createElement("select");
+  shiftsDropdown.id = "shiftsDrop";
 
-  const coordsOrigem = [latStart, lngStart]; // Exemplo: Brasília
+  shiftsDropdown.insertAdjacentHTML(
+    "beforeend",
+    `<option value="" disabled selected hidden>Turno de atendimento...</option>`,
+  );
+  shiftsDropdown.insertAdjacentHTML(
+    "beforeend",
+    `<option value="todos">Todos</option>`,
+  );
+
+  for (const shift of shiftSet) {
+    const shiftOption = document.createElement("option");
+    shiftOption.value = shift;
+    shiftOption.textContent = shiftCodes.get(shift);
+
+    console.log(shiftOption);
+
+    shiftsDropdown.insertAdjacentElement("beforeend", shiftOption);
+  }
+
+  shiftFilterDisplay.insertAdjacentElement("beforeend", shiftsDropdown);
+
+  shiftsDropdown.addEventListener("change", (e) => {
+    //Se escolher um ele filtra em uma nova lista
+    if (e.target.value !== "todos") {
+      console.log("filtrou!");
+
+      let filteredCnesList = [];
+
+      console.log(cnesList);
+      filteredCnesList = cnesList.filter((local) => {
+        return local.codigo_identificador_turno_atendimento === e.target.value;
+      });
+
+      console.log(cnesList);
+      let filteredCoords = [];
+
+      organizeCards(filteredCnesList, filteredCoords);
+      displayCards(filteredCnesList, filteredCoords);
+
+      console.log(filteredCnesList);
+    }
+    // Se escolher todos, ele mostra a lista original cnesList
+    else {
+      organizeCards();
+      displayCards();
+    }
+  });
+}
+
+function displayMap() {
+  const coordsOrigem = [latStart, lngStart];
 
   pontoOrigem = L.latLng(coordsOrigem);
 
@@ -362,7 +369,6 @@ function setMarkers(lat, lng, localName) {
 
 addressBar.addEventListener("keyup", async () => {
   //Remove a seleção do botão de localização atual
-  //Preciso melhorar depois
   if (currentLocationBtn.classList.contains("current-location-active")) {
     currentLocationBtn.classList.remove("current-location-active");
   }
@@ -376,8 +382,6 @@ addressBar.addEventListener("keyup", async () => {
 });
 
 searchBtn.addEventListener("click", async () => {
-  /*const primaryFilter = document.querySelector(".primary-filter-active");*/
-
   if (primaryFilter && addressSrc) {
     displayMap();
 
@@ -391,12 +395,15 @@ searchBtn.addEventListener("click", async () => {
     do {
       dataSize = await cnesSearch(page, filter);
       page++;
-
     } while (dataSize === 20 && page < 30);
-    
+
+    setShiftFilters();
+
     organizeCards();
 
     displayCards();
+
+    console.log(shiftSet);
   } else {
   }
 });
@@ -461,16 +468,16 @@ filterBtns.forEach((btn) => {
   });
 });
 
-//define o offset do botão de 'carregar mais'
-
 closeContainer.addEventListener("click", () => {
   locationsContainer.classList.remove("open");
-  LocationCardsDisplay.innerHTML = "";
-  minorFilterDisplay.innerHTML = "";
+  LocationCardsDisplay.innerHTML = '<div class="loader"></div>';
+  typeFilterDisplay.innerHTML = "";
   page = 1;
   filter = "";
   cnesList = [];
   coordsList = [];
+  shiftSet.clear();
+  document.getElementById("shiftsDrop").remove();
   filterBtns.forEach((btn) => {
     btn.classList.remove("primary-filter-active");
   });
@@ -481,9 +488,7 @@ closeContainer.addEventListener("click", () => {
   searchBtn.disabled = true;
 });
 
-/* Ele continua carregando quando acaba as listas, pois a API funciona em 'circulos'.
-Preciso arrumar um jeito de parar de carregar assim que ele voltar ao primeiro da lista*/
-loadMore.addEventListener("click", async () => {
+/*loadMore.addEventListener("click", async () => {
   const primaryFilter = document.querySelector(".primary-filter-active");
 
   loadMore.textContent = "Carregando...";
@@ -492,12 +497,4 @@ loadMore.addEventListener("click", async () => {
   await cnesSearch(page);
   loadMore.textContent = "Carregar mais";
 });
-
-// Checa a cada clique se as informações foram preenchidas
-/*document.addEventListener('click', (e) => {
-  if (primaryFilter && addressSrc) {
-      searchBtn.disabled = false;
-    } else {
-      searchBtn.disabled = true;
-  }
-})*/
+*/
