@@ -128,16 +128,7 @@ async function cepSearch() {
     }
   }
 }
-/* Ideias:
-1. adicionar os códigos 01, 02 para ubs
-2. Ver aulas sobre Promise para fazer requisição de 2 códigos em hospital e ubs (05, 07 e 01, 02)
-3. Todos os estabelecimentos são guardados na lista. Carregar apenas de 10 em 10
-4. Colocar 2 opções de rotas, carro e ônibus
-5. Arrumar fundo do svg e botões que aparecem cinza no celular e outros computadortes
-6. Melhorar responsividade
-7. Reduzir o raio da busca talvez?
-8. Refazer o set ao trocar para especializado
-*/
+
 async function cnesSearch(page, filter) {
   resultsCT.textContent = 0;
 
@@ -560,7 +551,7 @@ handle.addEventListener("pointermove", (e) => {
 
   // Da mesma forma, Math.min impede que desça além do limite e esconda o handle
   currentFieldY = Math.min(
-    Math.max(fieldY + fingerDelta, positions.open),
+    Math.max(startFieldY + fingerDelta, positions.open),
     positions.closed,
   );
   draggableField.style.transform = `translateY(${currentFieldY}px)`;
