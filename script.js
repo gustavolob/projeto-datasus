@@ -498,3 +498,115 @@ closeContainer.addEventListener("click", () => {
   loadMore.textContent = "Carregar mais";
 });
 */
+
+// !! Código válido somente para mobile !! 
+const handle = document.querySelector('.locations-handle');
+const draggableField = document.querySelector('#locations > article');
+
+const mobile = window.matchMedia(
+  '(max-width: 768px), (max-width: 1024px) and (orientation: portrait)'
+);
+
+let fieldState = 'mid';
+let futureFieldY = 0;
+let touchY = null;
+let fieldY = 0;
+let hasMoved = false
+
+function calcPosition() {
+  const h = draggableField.offsetHeight;
+
+  return {
+    open: 0,
+    mid: h - window.innerHeight * 0.45,
+    closed: h - 46
+  }
+}
+
+function snapFieldTo(state) {
+  fieldState = state;
+  futureFieldY = calcPosition()[state];
+
+  draggableField.style.transform = `translateY(${futureFieldY}px)`;
+  LocationCardsDisplay.style.paddingBottom = `${futureFieldY + 16}px`;  
+}
+
+
+handle.addEventListener('pointerdown', (e) => {
+  // Atribui o valor do eixo Y na qual ocorreu o toque
+  touchY = e.clientY;
+  // O eixo Y atual da janela vira o eixo para o qual ela irá
+  fieldY = futureFieldY;
+  // Sinaliza que o dedo não arrastou na tela
+  hasMoved = false;
+
+  handle.setPointerCapture(e.pointerId);
+  draggableField.classList.add('drag');
+  console.log(touchY, fieldY);
+});
+
+handle.addEventListener('pointermove', (e) => {
+  if (touchY === null) return;
+
+  //Onde clicou menos aonde estava. Se for negativo desceu, se for positivo subiu
+  const fingerDelta = e.clientY - touchY
+
+  if (Math.abs(fingerDelta) > 5) hasMoved = true;
+
+  const positions = calcPosition();
+
+  // Quanto mais pra baixo na tela, mais baixo o valor, e por isso
+  // math.max calcula o maior valor entre o arrasto e a tela aberta totalmente
+
+  // Nesse caso, o maior valor é a altura mais baixa, impedindo que abra além
+  // o máximo definido
+  
+  // Da mesma forma, Math.min impede que desça além do limite e esconda o handle
+  futureFieldY = Math.min(Math.max(fieldY + fingerDelta, positions.open), positions.closed);
+  draggableField.style.transform = `translateY(${futureFieldY}px)`;
+})
+
+function releaseField() {
+  if (touchY === null) return;
+
+  touchY = null;
+  draggableField.classList.remove('drag');
+  
+  // Se o dedo não moveu, ele volta pra onde estava
+  if (!hasMoved) return snapFieldTo(fieldState);
+
+  // Se moveu, verificamos qual posição está mais próxima da posição atual
+  const positions = calcPosition();
+  // Verifica as diferenças entre a posição atual do container
+  // e as posições retornadas pela função, e retorna a menor delas
+  const closerPosition = Object.keys(positions).reduce((a, b) => {
+    return Math.abs(positions[b] - futureFieldY) < Math.abs(positions[a] - futureFieldY) ? b : a;
+  })
+
+  snapFieldTo(closerPosition);
+}
+
+handle.addEventListener('pointerup', releaseField);
+handle.addEventListener('pointercancel', releaseField);
+
+handle.addEventListener('click', () => {
+  if (!hasMoved) snapFieldTo(fieldState === 'mid' ? 'open' : 'mid')
+  hasMoved = false;
+})
+
+function adjustToWindow() {
+  if (mobile.matches) {
+    snapFieldTo(fieldState);
+  } else {
+    draggableField.style.transform = '';
+    LocationCardsDisplay.style.paddingBottom = ''
+  }
+}
+
+window.addEventListener('resize', adjustToWindow);
+adjustToWindow();
+
+
+
+
+
