@@ -132,7 +132,6 @@ svg.white {
   transition-duration: 0.5s;
 }
 
-#current-location-wrapper:hover span,
 #current-location-wrapper:focus-visible span,
 #current-location-wrapper.current-location-active span {
   max-width: 200px;
@@ -140,6 +139,17 @@ svg.white {
   margin-left: 1rem;
   transition-duration: 0.5s;
   pointer-events: auto;
+}
+
+@media (hover:hover)
+{
+    #current-location-wrapper:hover span {
+        max-width: 200px;
+        opacity: 1;
+        margin-left: 1rem;
+        transition-duration: 0.5s;
+        pointer-events: auto;
+    }
 }
 
 #current-location-wrapper.current-location-active {
@@ -567,6 +577,33 @@ ul button:hover {
     grid-template-rows: 1fr 1fr;
   }
 
+  #location-input-container {
+    flex-direction: column-reverse;
+  }
+
+  #address-search-bar{
+    border: 1px solid var(--cor-destaque);
+    border-bottom: none;
+    border-radius: 10px 10px 0 0;
+  }
+
+  #current-location-wrapper {
+    border-radius: 0 0 10px 10px;
+
+    height: 40px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #current-location-wrapper > span,
+  #current-location-wrapper.current-location-active span {
+    max-width: 200px;
+    opacity: 1;
+    margin-left: .5rem;
+  }
+
   #locations {
     display: block;
     height: 100dvh;
@@ -616,6 +653,7 @@ ul button:hover {
 
     touch-action: none;
   }
+
 }
 
 @media (max-width: 600px) {

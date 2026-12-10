@@ -96,14 +96,18 @@ async function cepSearch() {
 
           data = await fetch(
             `https://brasilapi.com.br/api/cep/v2/${locationAddress}`,
-            { mode: "cors" },
           );
         } catch (err) {
-          throw new Error("Serviço indisponível no momento!");
+          throw new Error("Serviço indisponível no momento. Tente novamente em instantes!");
         }
         if (!data.ok) {
+          if (data.status === 404 || data.status === 400) {
+            throw new Error(
+              "CEP não encontrado!",
+            );
+          }
           throw new Error(
-            "CEP não encontrado ou serviço indisponível no momento!",
+            "Serviço indisponível no momento. Tente novamente em instantes!",
           );
         }
       }
